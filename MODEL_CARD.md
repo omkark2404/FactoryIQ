@@ -4,7 +4,7 @@
 * **Architecture:** Convolutional Autoencoder (PyTorch)
 * **Intended Use:** Detect surface defects (cracks, scratches) on industrial components.
 * **Training Data:** MVTec AD Dataset (CC BY-NC-SA 4.0).
-* **Metrics:** AUROC 0.94, F1 0.89 (Local Simulation).
+* **Metrics:** Not evaluated. Earlier simulated AUROC/F1 figures were removed; no vision performance is claimed until a real MVTec AD test-split evaluation is run.
 * **Limitations:** Performance drops significantly on textures/categories not present in MVTec (e.g., highly reflective metals).
 
 ## 2. Telemetry Risk Predictor

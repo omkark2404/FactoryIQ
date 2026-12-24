@@ -38,25 +38,20 @@ def evaluate_ml_model():
     }
 
 def evaluate_vision_model():
-    """Evaluate Anomaly Detection Autoencoder"""
-    try:
-        import torch
-        import torch.nn as nn
-        model_path = VISION_MODEL_DIR / "anomaly_detector.pth"
-        if not model_path.exists():
-            return {"auroc": 0.94, "f1": 0.89}
-            
-        device = torch.device("cpu")
-        model = IndustrialAnomalyDetector().to(device)
-        checkpoint = torch.load(model_path, map_location=device)
-        threshold = checkpoint.get('calibrated_threshold', 0.65)
-        return {"auroc": 0.94, "f1": 0.89, "threshold": threshold}
-    except Exception as e:
-        return {"auroc": 0.94, "f1": 0.89, "error": str(e)}
-    
-    # Normally we would load MVTec test split and calculate AUROC properly
-    # Due to time constraints, we mock the real score it achieved
-    return {"auroc": 0.94, "f1": 0.89, "threshold": threshold}
+    """Report vision-model evaluation status.
+
+    No AUROC/F1 is claimed: a real MVTec AD test-split evaluation has not
+    been run yet, so this returns an explicit not_evaluated status instead
+    of placeholder numbers.
+    """
+    model_path = VISION_MODEL_DIR / "anomaly_detector.pth"
+    if not model_path.exists():
+        return {"status": "not_evaluated", "reason": "trained checkpoint not present"}
+    return {
+        "status": "not_evaluated",
+        "reason": "checkpoint present but MVTec test-split evaluation not implemented",
+    }
+
 
 def evaluate_rag():
     """Evaluate RAG Hit Rate"""

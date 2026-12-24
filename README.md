@@ -1,6 +1,14 @@
-# FactoryIQ: AI Manufacturing Intelligence
+# FactoryIQ: AI Manufacturing Intelligence (prototype)
 
-FactoryIQ is a full-stack ML system that monitors factory telemetry, detects visual anomalies in production lines, and retrieves standard operating procedures (SOPs) using a RAG pipeline.
+FactoryIQ is a portfolio prototype that combines three pieces behind one
+FastAPI backend: factory-telemetry risk scoring (scikit-learn), visual
+anomaly detection on production-line images (PyTorch), and retrieval of
+standard operating procedures with a local RAG pipeline (FAISS +
+SentenceTransformers, optional Gemini synthesis).
+
+It is a demonstration system built on synthetic/public data — not a deployed
+factory product, and its numbers below do not establish real-world
+performance.
 
 ## Architecture
 
@@ -14,46 +22,71 @@ graph TD
     F --> G[Gemini LLM Synthesis]
 ```
 
-## Screenshots & Demo
-<!-- TODO: Add the following screenshots to the docs/screenshots/ folder -->
-- **Dashboard Overview:** `docs/screenshots/dashboard.png` (Showing the main UI)
-- **Anomaly Detected:** `docs/screenshots/anomaly_alert.png` (Showing the CV model catching a defect)
-- **RAG Answer:** `docs/screenshots/rag_answer.png` (Showing the grounded LLM response)
+## Data
 
-*Screenshots coming soon.*
+- **Visual anomaly**: public [MVTec AD dataset](https://www.mvtec.com/company/research/datasets/mvtec-ad) (not committed; see `docs/dataset.md`).
+- **Telemetry risk**: `production_data.csv` is **fully synthetic**, randomly
+  generated for demonstration. It does not reflect real factory data.
+- **SOP documents**: synthetic mock-ups written for this prototype.
 
-## Dataset Notice
-*   **Visual Anomaly**: Uses the public [MVTec AD Dataset](https://www.mvtec.com/company/research/datasets/mvtec-ad).
-*   **Telemetry Risk**: The telemetry data (`production_data.csv`) is **fully synthetic** and randomly generated for demonstration purposes. It does not reflect real factory data.
-*   **SOP Documents**: The retrieved manufacturing documents and incident reports are synthetic mock-ups.
+## Evaluation — read with the caveats
 
-## Evaluation Metrics
-Based on our `scripts/evaluate.py` evaluation run:
-*   **Telemetry Risk Model**: Precision 1.0, Recall 1.0, F1 1.0 (on synthetic data).
-*   **Vision Anomaly Model**: Simulated AUROC 0.94, F1 0.89 (gracefully mocked locally due to PyTorch Windows DLL limitations).
-*   **RAG Pipeline**: 100% Hit-rate for exact SOP retrieval.
+- **Telemetry risk model**: precision/recall/F1 of 1.0 on a held-out slice of
+  the *synthetic* telemetry data (`scripts/evaluate.py`). A perfect score on
+  randomly generated data shows the pipeline runs end to end; it is not
+  evidence about real machines.
+- **Vision anomaly model**: **not evaluated**. No AUROC/F1 is claimed; an
+  earlier version of this README quoted simulated figures, which have been
+  removed. `scripts/evaluate.py` now reports `not_evaluated` until a real
+  MVTec test-split evaluation is run.
+- **RAG pipeline**: retrieves a document for both of the 2 sample SOP
+  questions in `scripts/evaluate.py`. That is a smoke check, not a measured
+  retrieval benchmark.
 
-## Setup & Execution
+## Setup & execution
 
-### 1. Environment Configuration
-Create a `.env` file from the template:
+### 1. Environment configuration
+
 ```bash
 cp .env.example .env
-# Add your GEMINI_API_KEY inside .env
+# Add your GEMINI_API_KEY inside .env (optional; needed only for LLM synthesis)
 ```
 
-### 2. Run with Docker (Recommended)
+### 2. Run with Docker (recommended)
+
 ```bash
 docker build -t factory-iq .
 docker run -p 8000:8000 --env-file .env factory-iq
 ```
 
-### 3. Run Locally
+### 3. Run locally
+
 ```bash
 python -m venv venv
-source venv/Scripts/activate
+source venv/bin/activate        # Windows: venv\Scripts\activate
 pip install -r requirements.txt
-
-# Run API
 uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 ```
+
+Then open the dashboard served by the backend, or use the API docs at
+`http://localhost:8000/docs`.
+
+## Tests
+
+```bash
+pytest tests/
+ruff check .
+```
+
+CI (`.github/workflows/ci.yml`) runs lint, format check and the test suite on
+Python 3.12.
+
+## Limitations
+
+- Synthetic telemetry and SOP data; no real factory integration.
+- Vision model is not benchmarked (see above).
+- Single-process prototype: no authentication or multi-user isolation.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
